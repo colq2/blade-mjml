@@ -340,7 +340,7 @@ class MjCarousel extends MjmlBodyComponent
                 'class' => 'mj-carousel-images',
             ]).'
                 >
-                    {{ $slot }}
+                    '.self::SLOT.'
                 </div>
             </td>
         ';

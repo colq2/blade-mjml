@@ -37,6 +37,6 @@ class MjRaw extends MjmlBodyComponent
 
     public function renderMjml(array $data): View|string
     {
-        return '{{ $slot }}';
+        return self::SLOT;
     }
 }

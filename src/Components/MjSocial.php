@@ -182,7 +182,7 @@ class MjSocial extends MjmlBodyComponent
       >
         <tr>
             <![endif]-->
-            {{ $slot }}
+            '.self::SLOT.'
             <!--[if mso | IE]>
         </tr>
       </table>
@@ -203,7 +203,7 @@ class MjSocial extends MjmlBodyComponent
         ]).'
       >
         <tbody>
-           {{ $slot }}
+           '.self::SLOT.'
         </tbody>
       </table>
         ';

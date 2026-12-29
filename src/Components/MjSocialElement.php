@@ -312,7 +312,7 @@ class MjSocialElement extends MjmlBodyComponent
                 ]).'>'
                 : '<span '.$this->htmlAttributes(['style' => 'text']).'>'
         ).'
-              {{ $slot }}
+              '.self::SLOT.'
             '.($hasLink ? '</a>' : '</span>').'
         </td>
         ' : '';

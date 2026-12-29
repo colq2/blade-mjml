@@ -63,7 +63,7 @@ class BladeMjmlServiceProvider extends PackageServiceProvider
         View::addExtension('mjml.blade.php', 'blade-mjml');
 
         $this->app->extend('view.engine.resolver', function ($resolver, $app) {
-            $resolver->register('blade-mjml', function () use ($app) {
+            $resolver->register('blade-mjml', function () {
                 $app = Container::getInstance();
 
                 $compiler = new BladeMjmlCompilerEngine(

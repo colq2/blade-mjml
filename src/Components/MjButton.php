@@ -49,8 +49,6 @@ class MjButton extends MjmlBodyComponent
         public string $cssClass = '',
     ) {
         parent::__construct($bladeMjmlContext, $mjClass);
-
-        $this->bladeMjmlContext->addFontUsage($this->fontFamily);
     }
 
     public function getComponentName(): string
@@ -217,7 +215,7 @@ class MjButton extends MjmlBodyComponent
             'target' => $tag === 'a' ? $this->getAttribute('target') : null,
         ]).'
               >
-                {{ $slot }}
+                '.self::SLOT.'
               </'.$tag.'>
             </td>
           </tr>

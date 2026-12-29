@@ -83,3 +83,29 @@ HTML;
 //
 //    expect((string) blade($template))->toEqualMjmlHtml($template);
 // });
+
+it('keeps child selectors in mj-style', function () {
+    $template = <<<'HTML'
+<mjml>
+  <mj-head>
+    <mj-style>
+      .red-text > div {
+        color: red !important;
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text css-class="red-text">I'm red</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
+HTML;
+
+    $html = (string) blade($template);
+
+    expect($html)->toContain('.red-text > div')
+        ->and($html)->toEqualMjmlHtml($template);
+});

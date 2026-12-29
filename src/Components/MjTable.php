@@ -102,7 +102,7 @@ class MjTable extends MjmlBodyComponent
             'border' => '0',
             'style' => 'table',
         ]).'>
-            {{ $slot }}
+            '.self::SLOT.'
         </table>';
 
     }

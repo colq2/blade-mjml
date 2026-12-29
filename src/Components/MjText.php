@@ -120,7 +120,7 @@ class MjText extends MjmlBodyComponent
             '.$this->htmlAttributes([
             'style' => 'text',
         ]).'
-          >{{ $slot }}</div>
+          >'.self::SLOT.'</div>
         ';
     }
 

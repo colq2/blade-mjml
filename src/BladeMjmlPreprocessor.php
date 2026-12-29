@@ -10,6 +10,24 @@ use DOMXPath;
 class BladeMjmlPreprocessor
 {
     /**
+     * Name of the view variable that holds the protected values of the rendered template
+     */
+    public const VALUES_VARIABLE = '__bladeMjmlValues';
+
+    /**
+     * Whether to move text, comments and attribute values that contain Blade or PHP syntax
+     * out of the prepared template (see protectBladeSyntax())
+     */
+    protected bool $protectValues = false;
+
+    /**
+     * Values moved out of the prepared template, by index
+     *
+     * @var array<int, string>
+     */
+    protected array $protectedValues = [];
+
+    /**
      * Mapping of column-like elements to their container elements
      */
     protected array $columnContainerMap = [
@@ -106,7 +124,83 @@ class BladeMjmlPreprocessor
             $this->processColumnType($dom, $columnTag, $containerTags);
         }
 
+        if ($this->protectValues) {
+            $this->protectBladeSyntax($dom, $dom);
+        }
+
         return $this->extractHtmlFromDom($dom);
+    }
+
+    /**
+     * The values moved out of the last preprocessed template. Pass them to the prepared
+     * template as the view variable named by VALUES_VARIABLE.
+     *
+     * @return array<int, string>
+     */
+    public function protectedValues(): array
+    {
+        return $this->protectedValues;
+    }
+
+    /**
+     * The prepared template is compiled by Blade a second time, but it already is the output of
+     * a render: it contains the view data. Any text, comment or attribute value that contains
+     * Blade or PHP syntax (`{{`, `{!!`, `@`, `<?`, `<x-`) is therefore replaced by an echo of the
+     * original value, so it is printed exactly as it was and never compiled or executed.
+     * Attributes of MJML components are bound (`:href="$__bladeMjmlValues[0]"`) so the
+     * component receives the same string as before.
+     */
+    protected function protectBladeSyntax(DOMDocument $dom, DOMNode $node): void
+    {
+        foreach (iterator_to_array($node->childNodes) as $child) {
+            if ($child instanceof DOMElement) {
+                $isComponent = str_starts_with($child->nodeName, 'x-mj');
+
+                foreach (iterator_to_array($child->attributes ?? []) as $attribute) {
+                    $serialized = $dom->saveHTML($attribute);
+                    $value = preg_match('/^\s*[^=]+="(.*)"\s*$/s', (string) $serialized, $match) === 1 ? $match[1] : htmlspecialchars($attribute->value);
+
+                    if (! $this->containsBladeSyntax($value)) {
+                        continue;
+                    }
+
+                    if ($isComponent) {
+                        $child->removeAttribute($attribute->name);
+                        $child->setAttribute(':'.$attribute->name, '$'.self::VALUES_VARIABLE.'['.$this->protect($value).']');
+                    } else {
+                        $child->setAttribute($attribute->name, $this->echo($value));
+                    }
+                }
+
+                $this->protectBladeSyntax($dom, $child);
+
+                continue;
+            }
+
+            $serialized = (string) $dom->saveHTML($child);
+
+            if ($this->containsBladeSyntax($serialized)) {
+                $node->replaceChild($dom->createTextNode($this->echo($serialized)), $child);
+            }
+        }
+    }
+
+    protected function containsBladeSyntax(string $value): bool
+    {
+        return preg_match('/\{\{|\{!!|@|<\?|<x-/i', $value) === 1;
+    }
+
+    protected function protect(string $value): int
+    {
+        $this->protectedValues[] = $value;
+
+        return array_key_last($this->protectedValues);
+    }
+
+    protected function echo(string $value): string
+    {
+        // no spaces: libxml url-encodes them in href and src values
+        return '{!!$'.self::VALUES_VARIABLE.'['.$this->protect($value).']!!}';
     }
 
     /**
@@ -257,6 +351,10 @@ class BladeMjmlPreprocessor
 
         // Enable processing of x- prefixed tags
         $this->processPrefixedTags = true;
+
+        // Keep the rendered data from being compiled again
+        $this->protectValues = true;
+        $this->protectedValues = [];
 
         // Then add sibling counts
         return $this->process($mjml);

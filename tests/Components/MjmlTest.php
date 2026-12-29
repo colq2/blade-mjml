@@ -33,3 +33,22 @@ HTML;
         ->toContain('<title>Test</title>')
         ->toEqualMjmlHtml($template);
 });
+
+it('sets lang and dir from the mjml tag', function () {
+    $template = <<<'HTML'
+<mjml lang="de" dir="ltr">
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-text>Hallo</mj-text>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
+HTML;
+
+    $html = (string) blade($template);
+
+    expect($html)->toContain('<html lang="de" dir="ltr"')
+        ->and($html)->toEqualMjmlHtml($template);
+});

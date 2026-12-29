@@ -99,7 +99,7 @@ class MjAccordionText extends MjmlBodyComponent
             'style' => 'td',
         ]).'
               >
-                {{ $slot }}
+                '.self::SLOT.'
               </td>
             </tr>
           </tbody>

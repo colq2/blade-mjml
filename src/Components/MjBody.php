@@ -59,6 +59,6 @@ class MjBody extends MjmlBodyComponent
             'lang' => $this->bladeMjmlContext->lang,
             'dir' => $this->bladeMjmlContext->dir,
         ]).'
-      >{{ $slot }}</div>';
+      >'.self::SLOT.'</div>';
     }
 }

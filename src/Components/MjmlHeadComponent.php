@@ -129,7 +129,7 @@ abstract class MjmlHeadComponent extends MjmlComponent
             // pop context
             $this->bladeMjmlContext->pop();
 
-            return $view;
+            return $this->renderOutput($view, $data);
         };
     }
 

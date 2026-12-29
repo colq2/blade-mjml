@@ -34,10 +34,13 @@ class BladeMjmlCompilerEngine extends CompilerEngine
             // preprocess the contents, it converts mjml tags to blade components
             // for example <mjml> to <x-mjml>
             // also adds child and sibling counts to the tags
+            // and moves rendered values with blade syntax out of the template
             $preprocessor = new BladeMjmlPreprocessor;
             $prepared = $preprocessor->preprocess($contents);
 
-            $tempView = $this->preparedTempView($prepared, $data);
+            $tempView = $this->preparedTempView($prepared, array_merge($data, [
+                BladeMjmlPreprocessor::VALUES_VARIABLE => $preprocessor->protectedValues(),
+            ]));
 
             $contents = parent::get($tempView->getPath(), $tempView->gatherData());
 

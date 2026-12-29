@@ -111,7 +111,7 @@ class MjAccordionElement extends MjmlBodyComponent
           >
             '.$conditionalInput.'
             <div>
-              {{ $slot }}
+              '.self::SLOT.'
             </div>
           </label>
         </td>

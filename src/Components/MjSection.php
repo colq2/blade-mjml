@@ -297,7 +297,7 @@ class MjSection extends MjmlBodyComponent
       <!--[if mso | IE]>
         <tr>
       <![endif]-->
-        {{ $slot }}
+        '.self::SLOT.'
       <!--[if mso | IE]>
         </tr>
       <![endif]-->

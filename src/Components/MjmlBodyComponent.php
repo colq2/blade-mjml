@@ -205,7 +205,7 @@ abstract class MjmlBodyComponent extends MjmlComponent
             $view = $this->renderMjml($data);
 
             // wrapping after pop, because else we have the child context.
-            return $this->wrap($view);
+            return $this->renderOutput(is_string($view) ? $this->wrap($view) : $view, $data);
         };
     }
 

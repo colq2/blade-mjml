@@ -255,7 +255,7 @@ class MjHero extends MjmlBodyComponent
         ]).'
                 >
                   <tbody>
-                    {{ $slot }}
+                    '.self::SLOT.'
                   </tbody>
                 </table>
               </td>

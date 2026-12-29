@@ -24,6 +24,6 @@ class MjHead extends MjmlHeadComponent
 
     public function renderMjml(array $data): View|string
     {
-        return '{{ $slot }}';
+        return self::SLOT;
     }
 }

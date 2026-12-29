@@ -45,6 +45,6 @@ class MjWrapper extends MjSection
 
     protected function renderWrappedChildren(): string
     {
-        return '{{ $slot }}';
+        return self::SLOT;
     }
 }

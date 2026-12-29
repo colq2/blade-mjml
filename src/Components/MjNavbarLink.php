@@ -127,7 +127,7 @@ class MjNavbarLink extends MjmlBodyComponent
             'name' => $this->getAttribute('name'),
             'style' => 'a',
         ]).'>
-                {{ $slot }}
+                '.self::SLOT.'
             </a>
         '.$conditionalTdEnd.'
         ';

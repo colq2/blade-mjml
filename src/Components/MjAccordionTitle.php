@@ -128,7 +128,7 @@ class MjAccordionTitle extends MjmlBodyComponent
             'style' => 'td',
         ]).'
       >
-        {{ $slot }}
+        '.self::SLOT.'
       </td>
     ';
         $content = $iconPosition === 'right'

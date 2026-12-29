@@ -217,7 +217,7 @@ class MjButton extends MjmlBodyComponent
             'target' => $tag === 'a' ? $this->getAttribute('target') : null,
         ]).'
               >
-                {{ $slot }}
+                '.self::SLOT.'
               </'.$tag.'>
             </td>
           </tr>

@@ -322,7 +322,7 @@ class MjColumn extends MjmlBodyComponent
         ]).'
       >
         <tbody>
-          {{ $slot }}
+          '.self::SLOT.'
         </tbody>
       </table>
     ';

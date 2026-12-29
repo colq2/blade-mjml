@@ -207,7 +207,7 @@ class MjNavbar extends MjmlBodyComponent
             'style' => '',
         ], ['style']).'>
             '.$conditionalTableStart.'
-                {{ $slot }}
+                '.self::SLOT.'
             '.$conditionalTableEnd.'
         </div>
         ';

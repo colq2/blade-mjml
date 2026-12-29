@@ -126,7 +126,7 @@ CSS;
         ]).'
       >
         <tbody>
-          {{ $slot }}
+          '.self::SLOT.'
         </tbody>
       </table>
     ';

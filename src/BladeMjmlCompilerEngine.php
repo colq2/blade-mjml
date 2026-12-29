@@ -23,9 +23,11 @@ class BladeMjmlCompilerEngine extends CompilerEngine
     {
         static::$renderDepth++;
 
-        $contents = parent::get($path, $data);
-
-        static::$renderDepth--;
+        try {
+            $contents = parent::get($path, $data);
+        } finally {
+            static::$renderDepth--;
+        }
 
         if (
             static::$renderDepth === 0 &&
@@ -38,11 +40,9 @@ class BladeMjmlCompilerEngine extends CompilerEngine
             $preprocessor = new BladeMjmlPreprocessor;
             $prepared = $preprocessor->preprocess($contents);
 
-            $tempView = $this->preparedTempView($prepared, array_merge($data, [
+            $contents = $this->renderPrepared($prepared, array_merge($data, [
                 BladeMjmlPreprocessor::VALUES_VARIABLE => $preprocessor->protectedValues(),
             ]));
-
-            $contents = parent::get($tempView->getPath(), $tempView->gatherData());
 
             //            $contents = $this->applyPostProcessors($contents);
         }
@@ -50,6 +50,30 @@ class BladeMjmlCompilerEngine extends CompilerEngine
         return $contents;
     }
 
+    /**
+     * Render the prepared template from a temporary file. The file, the tempnam() placeholder
+     * and the compiled view are deleted afterwards, also when rendering fails.
+     */
+    protected function renderPrepared(string $prepared, array $data): string
+    {
+        $placeholder = tempnam(sys_get_temp_dir(), 'laravel-blade');
+        $tempFile = $placeholder.'.blade.php';
+
+        try {
+            $this->files->put($tempFile, $prepared);
+
+            return parent::get($tempFile, $data);
+        } finally {
+            $this->files->delete([$tempFile, $placeholder, $this->compiler->getCompiledPath($tempFile)]);
+
+            unset($this->compiledOrNotExpired[$tempFile]);
+        }
+    }
+
+    /**
+     * @deprecated Not used anymore, the prepared template is rendered by renderPrepared(), which
+     *             cleans up its temporary files and does not add the temp directory to the view paths.
+     */
     protected function preparedTempView(string $prepared, array $data): View
     {
         // put prepared contents into a temporary file

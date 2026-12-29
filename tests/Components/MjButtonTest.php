@@ -111,3 +111,46 @@ HTML;
 
     expect((string) blade($template))->toEqualMjmlHtml($template);
 });
+
+it('does not import the default font when mj-attributes set another one', function () {
+    $template = <<<'HTML'
+<mjml>
+    <mj-head>
+        <mj-attributes>
+            <mj-all font-family="Arial, sans-serif"></mj-all>
+        </mj-attributes>
+    </mj-head>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-button>Click me</mj-button>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
+HTML;
+
+    $html = (string) blade($template);
+
+    expect($html)->not->toContain('fonts.googleapis.com')
+        ->and($html)->toEqualMjmlHtml($template);
+});
+
+it('does not import the default font when the button sets another one', function () {
+    $template = <<<'HTML'
+<mjml>
+    <mj-body>
+        <mj-section>
+            <mj-column>
+                <mj-button font-family="Arial, sans-serif">Click me</mj-button>
+            </mj-column>
+        </mj-section>
+    </mj-body>
+</mjml>
+HTML;
+
+    $html = (string) blade($template);
+
+    expect($html)->not->toContain('fonts.googleapis.com')
+        ->and($html)->toEqualMjmlHtml($template);
+});

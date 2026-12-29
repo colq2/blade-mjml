@@ -17,7 +17,7 @@ class Mjml extends MjmlComponent
     /**
      * Create a new component instance.
      */
-    public function __construct()
+    public function __construct(?string $lang = null, ?string $dir = null)
     {
         // create a new BladeMjml instance and bind it to the container
         app()->singleton(BladeMjmlGlobalContext::class, function () {
@@ -25,6 +25,14 @@ class Mjml extends MjmlComponent
         });
 
         $this->bladeMjml = app(BladeMjmlGlobalContext::class);
+
+        if ($lang !== null && $lang !== '') {
+            $this->bladeMjml->lang = $lang;
+        }
+
+        if ($dir !== null && $dir !== '') {
+            $this->bladeMjml->setDir($dir);
+        }
     }
 
     public function bodyStyle(): string
